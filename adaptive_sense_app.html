@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive Sense</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#718096;--blue:#315ee8;--line:#e5eaf2;--green:#159b72;--amber:#d58a17}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial, sans-serif;color:var(--ink)}
+header{background:#14233e;color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:.3px}.sub{font-size:12px;color:#c6d2e7;margin-top:5px}
+.status{font-size:12px;padding:8px 12px;border:1px solid #60708b;border-radius:20px}
+main{max-width:1100px;margin:24px auto;padding:0 16px 100px}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:white;padding:8px;border-radius:16px;box-shadow:0 4px 18px #1a2b4910}
+nav button{border:0;background:transparent;padding:12px 17px;border-radius:11px;font-weight:700;color:#66748a;cursor:pointer}
+nav button.active{background:#eaf0ff;color:var(--blue)}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:25px 0 6px} .lead{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 14px #1a2b4908}
+.kicker{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.value{font-size:30px;font-weight:800;margin:10px 0 4px}.small{font-size:13px;color:var(--muted);line-height:1.5}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#edf8f3;color:var(--green)}
+.pill.demo{background:#fff5e5;color:#9a650e}
+button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#edf1f8;color:#24334b;border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sensor{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.sensor:last-child{border:0}.sensor strong{display:block;margin-bottom:4px}
+input,select{padding:11px;border:1px solid #d8dfeb;border-radius:9px;background:white;color:var(--ink);max-width:100%}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
+.note{background:#fff8e9;border:1px solid #f1dfb8;padding:14px;border-radius:12px;color:#76561d;font-size:13px;line-height:1.5;margin-top:16px}
+.good{color:var(--green)}.bad{color:#c34d4d}
+footer{text-align:center;color:#8792a4;font-size:12px;margin-top:28px}
+@media(max-width:560px){header{align-items:flex-start}nav button{flex:1;padding:11px 8px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">⌂ ADAPTIVE SENSE</div><div class="sub">Smart Home Automation Dashboard</div></div>
+ <div class="status" id="connectionStatus">● Not connected to Arduino</div>
+</header>
+<main>
+<nav>
+ <button class="active" data-page="home">⌂ Home</button>
+ <button data-page="insights">◫ Insights</button>
+ <button data-page="sensors">⌁ Sensors</button>
+ <button data-page="rooms">▦ Rooms</button>
+ <button data-page="settings">⚙ Settings</button>
+</nav>
+
+<section id="home" class="page active">
+ <h1 id="welcome">Welcome to Adaptive Sense</h1><p class="lead">Monitor movement, brightness and room conditions from one dashboard.</p>
+ <div class="row" style="margin-bottom:14px"><span class="pill demo" id="dataMode">DEMO DATA</span><button class="primary" id="connectBtn">Connect Arduino by USB</button></div>
+ <div class="grid">
+  <div class="card"><div class="kicker">Temperature</div><div class="value" id="temp">26.0°C</div><div class="small" id="humidity">Humidity: 55%</div></div>
+  <div class="card"><div class="kicker">Light intensity</div><div class="value" id="lux">320 lx</div><div class="small">BH1750 light sensor</div></div>
+  <div class="card"><div class="kicker">Motion</div><div class="value" id="motion">No motion</div><div class="small">PIR motion sensor</div></div>
+  <div class="card"><div class="kicker">Fan status</div><div class="value" id="fan">OFF</div><div class="small">Controlled through relay</div></div>
+ </div>
+ <div class="note"><b>USB connection note:</b> This dashboard can read live data only after the Arduino is programmed to send sensor readings over USB Serial. Connecting the cable alone does not create the data link. See the instructions below.</div>
+</section>
+
+<section id="insights" class="page">
+ <h1>Insights</h1><p class="lead">A quick summary of the latest sensor information.</p>
+ <div class="grid">
+  <div class="card"><div class="kicker">Environment</div><div class="value" id="insTemp">26.0°C</div><div class="small">Temperature sample / live reading</div></div>
+  <div class="card"><div class="kicker">Brightness</div><div class="value" id="insLux">320 lx</div><div class="small">Measured by BH1750</div></div>
+  <div class="card"><div class="kicker">Room activity</div><div class="value" id="insMotion">Quiet</div><div class="small">Based on PIR sensor state</div></div>
+ </div>
+</section>
+
+<section id="sensors" class="page">
+ <h1>Sensors</h1><p class="lead">Your connected sensor list. The readings below are examples until live Arduino data is received.</p>
+ <div class="card">
+  <div class="sensor"><div><strong>PIR Motion Sensor</strong><span class="small">Detects movement</span></div><span class="pill" id="pirState">Ready / demo</span></div>
+  <div class="sensor"><div><strong>BH1750 Light Sensor</strong><span class="small">Measures brightness in lux</span></div><b id="sensorLux">320 lx</b></div>
+  <div class="sensor"><div><strong>DHT11</strong><span class="small">Measures temperature and humidity</span></div><b id="sensorDht">26°C / 55%</b></div>
+ </div>
+</section>
+
+<section id="rooms" class="page">
+ <h1>Rooms</h1><p class="lead">Example room layout for the Adaptive Sense house model. Update the sensor placement to match your actual build.</p>
+ <div class="grid">
+  <div class="card"><div class="kicker">Bedroom 1</div><div class="value">PIR</div><div class="small">Motion monitoring — assign sensor here if installed.</div></div>
+  <div class="card"><div class="kicker">Bedroom 2</div><div class="value">PIR</div><div class="small">Motion monitoring — assign sensor here if installed.</div></div>
+  <div class="card"><div class="kicker">Hall</div><div class="value">DHT11</div><div class="small">Temperature and humidity — if this is where you placed it.</div></div>
+  <div class="card"><div class="kicker">Kitchen</div><div class="value">BH1750</div><div class="small">Brightness monitoring — assign sensor here if installed.</div></div>
+ </div>
+ <p class="small" style="margin-top:12px">Air quality and fire detection are not monitored by the components currently listed.</p>
+</section>
+
+<section id="settings" class="page">
+ <h1>Settings</h1><p class="lead">Change the dashboard display preferences.</p>
+ <div class="card">
+  <label for="homeName">Home name</label><input id="homeName" value="Adaptive Sense Home">
+  <label for="units">Temperature display</label><select id="units"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
+  <label for="mode">Automation mode</label><select id="mode"><option>Smart</option><option>Pro</option><option>Normal</option><option>Basic</option></select>
+  <label for="notifications">Notifications</label><select id="notifications"><option>Enabled</option><option>Disabled</option></select>
+  <label>Connected controller</label><div class="small">Arduino UNO R4 WiFi</div>
+  <button class="primary" id="saveSettings" style="margin-top:16px">Save settings</button>
+ </div>
+</section>
+
+<div class="card" style="margin-top:18px">
+ <b>How to try the USB connection</b>
+ <ol class="small" style="line-height:1.8;padding-left:20px">
+  <li>Open this page in Google Chrome or Microsoft Edge on your laptop.</li>
+  <li>Connect the UNO R4 WiFi to the laptop using a USB-C data cable.</li>
+  <li>Upload Arduino code that sends sensor values as one JSON line over Serial at 9600 baud.</li>
+  <li>Click <b>Connect Arduino by USB</b> and select the Arduino port.</li>
+ </ol>
+ <div class="small">Expected serial format: <code>{"temperature":26,"humidity":55,"lux":320,"motion":1,"fan":0}</code></div>
+</div>
+<footer>Adaptive Sense • Dashboard prototype</footer>
+</main>
+<script>
+const pages=[...document.querySelectorAll('.page')], nav=[...document.querySelectorAll('nav button')];
+nav.forEach(b=>b.addEventListener('click',()=>{pages.forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));nav.forEach(n=>n.classList.toggle('active',n===b));}));
+const $=id=>document.getElementById(id);
+let port=null, reader=null, tempC=26;
+function showTemp(){const v=$('units').value==='F'?tempC*9/5+32:tempC;const unit=$('units').value==='F'?'°F':'°C';$('temp').textContent=v.toFixed(1)+unit;$('insTemp').textContent=v.toFixed(1)+unit;$('humidity').textContent='Humidity: '+$('humidity').dataset.value+'%';}
+function applyData(d){
+ if(typeof d.temperature==='number'){tempC=d.temperature;showTemp();}
+ if(typeof d.humidity==='number'){$('humidity').dataset.value=d.humidity;$('humidity').textContent='Humidity: '+d.humidity+'%';$('sensorDht').textContent=tempC+'°C / '+d.humidity+'%';}
+ if(typeof d.lux==='number'){$('lux').textContent=d.lux+' lx';$('insLux').textContent=d.lux+' lx';$('sensorLux').textContent=d.lux+' lx';}
+ if(d.motion!==undefined){const m=!!Number(d.motion);$('motion').textContent=m?'Motion detected':'No motion';$('insMotion').textContent=m?'Active':'Quiet';$('pirState').textContent=m?'Motion detected':'No motion';}
+ if(d.fan!==undefined)$('fan').textContent=Number(d.fan)?'ON':'OFF';
+ $('dataMode').textContent='LIVE ARDUINO DATA';$('dataMode').className='pill';$('connectionStatus').textContent='● Arduino connected';$('connectionStatus').style.color='#b8f3db';
+}
+$('humidity').dataset.value='55';
+$('connectBtn').addEventListener('click',async()=>{
+ if(!('serial' in navigator)){alert('Web Serial is not available in this browser. Use the latest Chrome or Edge on a computer.');return;}
+ try{
+  port=await navigator.serial.requestPort();await port.open({baudRate:9600});
+  $('connectionStatus').textContent='● Arduino connected';$('connectBtn').textContent='Connected — reading data';
+  const decoder=new TextDecoderStream();port.readable.pipeTo(decoder.writable);reader=decoder.readable.getReader();let buffer='';
+  while(true){const {value,done}=await reader.read();if(done)break;buffer+=value;let lines=buffer.split(/\r?\n/);buffer=lines.pop();for(const line of lines){try{applyData(JSON.parse(line.trim()));}catch(e){}}}
+ }catch(e){$('connectionStatus').textContent='● Not connected to Arduino';$('connectBtn').textContent='Connect Arduino by USB';if(e.name!=='NotFoundError')alert('Could not connect. Check the USB cable, selected port and Arduino Serial Monitor.');}
+});
+$('saveSettings').addEventListener('click',()=>{const name=$('homeName').value.trim()||'Adaptive Sense Home';$('welcome').textContent='Welcome to '+name;localStorage.setItem('asName',name);localStorage.setItem('asUnits',$('units').value);alert('Settings saved.');showTemp();});
+$('homeName').value=localStorage.getItem('asName')||'Adaptive Sense Home';$('units').value=localStorage.getItem('asUnits')||'C';$('welcome').textContent='Welcome to '+$('homeName').value;showTemp();
+</script>
+</body>
+</html>
